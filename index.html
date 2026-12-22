@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="robots" content="noindex">
+<title>MATE · Material Analysis &amp; Texture Editor</title>
+<link rel="icon" type="image/svg+xml" href="./assets/projects/mate-v2/icon.svg">
+<style>
+body{background:#0c0f12;color:#f3f5f5;font:18px/1.65 "Segoe UI",sans-serif;margin:10vh 6vw}a{color:#d6ff58;margin-right:2em}
+</style>
+</head>
+<body>
+<main>
+<h1>MATE</h1>
+<p>Material Analysis &amp; Texture Editor</p>
+<a href="./projects/mate-v2.html" hreflang="zh-CN">中文</a><a lang="en" href="./en/projects/mate-v2.html" hreflang="en">English</a>
+<noscript><p>请启用 JavaScript 使用拖动对照和画廊。<br><span lang="en">Turn on JavaScript to use comparisons and galleries.</span></p></noscript>
+</main>
+<script>
+const locale = new URLSearchParams(location.search).get('lang');
+const dest = locale === 'en' ? './en/projects/mate-v2.html' : './projects/mate-v2.html';
+location.replace(dest + location.search + location.hash);
+</script>
+</body>
+</html>
