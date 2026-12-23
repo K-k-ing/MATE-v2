@@ -51,9 +51,34 @@ document.addEventListener('keydown',e=>{
   menus('');
 });
 const chapters=all('[data-chapter]');
-const jumps=all('a[data-anchor]',rail);
+const jumps=all('.toc a,.rail-list a',rail);
 const shownJumps=all('a[data-anchor]',railList);
-let lastChapter=0,queued=false;
+const brief=$('#brief');
+// Open the relevant disclosure before the browser follows a section link.
+const features=$('#features');
+const featureJump=$('a[href="#features"]',railList);
+const evidenceLinks=all('.brief-results a, .feature-index a');
+function showEvidence(hash,followingLink=false){
+  if(!hash||!evidenceLinks.some(a=>a.hash===hash))return;
+  const target=document.getElementById(hash.slice(1));
+  if(!target)return;
+  const details=target.closest('details');
+  if(details&&!details.open){
+    details.open=true;
+    if(!followingLink)target.scrollIntoView({block:'start'});
+  }
+  const selected={'#glb-import':'0','#backprojection':'1'}[hash];
+  if(selected!==undefined){
+    const button=$('[data-item="'+selected+'"]',target);
+    if(button&&button.getAttribute('aria-pressed')!=='true')button.click();
+  }
+}
+evidenceLinks.forEach(a=>a.addEventListener('click',e=>{
+  if(e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  showEvidence(a.hash,true);
+}));
+window.addEventListener('hashchange',()=>showEvidence(location.hash));
+let lastChapter=0,queued=false,lastAnchor='';
 function chapter() {
   queued=false;
   const line=rail.offsetHeight+Math.min(innerHeight*.32,240);
@@ -61,15 +86,23 @@ function chapter() {
   const n=Number(current.dataset.chapter);
   if(!toc.hidden)placeToc();
   const docked=rail.getBoundingClientRect().top<2;
-  if(lastChapter===n&&railLanguage.hidden===!docked)return;
+  const intro=n===1?[features,brief].find(el=>el&&el.getBoundingClientRect().top<=line)?.id:'';
+  let anchor=intro||(n>1?current.id:'');
+  const detail=location.hash&&document.getElementById(location.hash.slice(1));
+  if(detail&&detail!==current&&current.contains(detail)&&detail.getClientRects().length){
+    const rect=detail.getBoundingClientRect();
+    if(rect.top<=line&&rect.bottom>=rail.offsetHeight)anchor=detail.id;
+  }
+  if(lastChapter===n&&railLanguage.hidden===!docked&&anchor===lastAnchor)return;
+  lastAnchor=anchor;
   railLanguage.hidden=!docked;
   lastChapter=n;
-  const jump=shownJumps.filter(el=>Number(el.dataset.anchor)<=n).pop();
+  const jump=intro==='features'?featureJump:shownJumps.filter(el=>Number(el.dataset.anchor)<=n).pop();
   jumps.forEach(a=>{
     if(a===jump||(toc.contains(a)&&+a.dataset.anchor===n))a.setAttribute('aria-current','location');
     else a.removeAttribute('aria-current');
   });
-  home.href=railLanguage.href=switchBase+(n>1?'#'+current.id:'');
+  home.href=railLanguage.href=switchBase+(anchor?'#'+anchor:'');
   const view=railList.getBoundingClientRect(),active=jump.getBoundingClientRect();
   if(active.left<view.left||active.right>view.right){
     railList.scrollBy({left:active.left-view.left-view.width/2+active.width/2,behavior:reduced.matches?'auto':'smooth'});
@@ -203,6 +236,8 @@ all('[data-deck]').forEach(deck=>{
     $('.deck-caption p',deck).innerHTML=description;
   });
 });
+
+showEvidence(location.hash);
 
 // Original pixels, fitted view and pointer-anchored zoom. One lightbox for the page.
 const viewer=$('#zoom-view'),stage=$('.zoom-stage',viewer),full=$('img',stage);
